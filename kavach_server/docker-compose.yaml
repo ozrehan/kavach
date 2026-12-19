@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: kavach
+      POSTGRES_PASSWORD: "WcDYzg-5AgE5JHOaavvDIUiGNjgK4p2p"
+    volumes:
+      - kavach_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: kavach_test
+      POSTGRES_PASSWORD: "5oi8ZM4hIM2OmqL3VDnBMruLeALQamaf"
+    volumes:
+      - kavach_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  kavach_data:
+  kavach_test_data:
