@@ -1,0 +1,10 @@
+### One next action returned by the agent planner (not a table).
+### params encodes: action|target|text|needsConfirm(0/1)
+class: AgentPlanResult
+fields:
+  action: String
+  title: String
+  steps: String
+  safety: String
+  spokenText: String
+  params: String
