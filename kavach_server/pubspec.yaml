@@ -62,6 +62,6 @@ serverpod:
   flutter_apps:
     kavach:
       path: ../kavach_flutter
-      displayName: "Kavach app"
+      displayName: "Kavach Agent app"
       auto_launch: true
       target: lib/driver.dart
