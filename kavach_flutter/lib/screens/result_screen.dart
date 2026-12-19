@@ -122,7 +122,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     r.easyLines,
                     textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: (easy ? 28 : 24) * settings.fontScale,
+                      fontSize: (easy ? 28 : 24),
                       height: easy ? 1.8 : 1.5,
                       letterSpacing: easy ? 1.2 : 0.4,
                     ),
