@@ -1,179 +1,237 @@
-# Kavach — Yugmora Hackathon, Track 2: Superpowers in Your Pocket
+# Kavach — Serverpod App Studio: open the `kavach_server` folder
 
-**Eyes-free phone assistant for blind, low-vision, dyslexia (words look
-jumbled) and elderly users.** Point the camera at a medicine strip, notice
-or bill — or speak in Hindi/Telugu — and the app reads it aloud, warns
-about scams by voice, and alerts family.
+> **App Studio shows “Not a Serverpod project” if you open the root
+> `kavach` folder.** In Serverpod App Studio choose **Open Project** and
+> select **`kavach\kavach_server`** (the folder whose `pubspec.yaml`
+> depends on `serverpod`). Then press **Run**. The companion Flutter app
+> (`kavach_flutter`) launches automatically. Default API:
+> `https://kavach.api.serverpod.space/` (override locally with
+> `--dart-define=SERVER_URL=http://localhost:8080`).
 
-- Flutter app (frontend) + Dart/Serverpod server (backend) + PostgreSQL
-- Gnani voice (Hindi/Telugu speech-to-text + text-to-speech), with offline
-  device TTS fallback so the demo never goes silent
-- Optional n8n webhook for family automation (side automation only —
-  Serverpod is the compulsory backend)
+## Fix: "The local database did not start successfully"
 
-## Open it in Serverpod App Studio (first clicks)
+This build uses a fresh embedded-PostgreSQL folder
+(`.serverpod/development/pgdata-v2`), so a corrupted data folder from an
+earlier failed start cannot block it. No Docker is needed.
 
-1. Unzip `kavach.zip` somewhere simple, e.g. `Documents\kavach`.
-2. Open **Serverpod App Studio**. Choose **Open existing project** (not
-   Create) and select the **`kavach_server`** folder inside the unzipped `kavach`
-   folder (App Studio opens the folder whose pubspec depends on
-   serverpod; opening the root folder gives "Not a Serverpod project").
-3. Let App Studio finish installing its bundled toolchain / pub get.
-4. Press **Run / Start**. Server starts, database migration applies, and
-   the Flutter app launches. If it asks about a migration, apply it.
-5. Test typed path first (demo safety net): type
-   `OTP bhejo warna account band ho jayega` → **Check Karo** →
-   red **FRAUD** screen + spoken warning + family alert (top-right icon).
+1. Delete the old unzipped `kavach` folders in Downloads.
+2. Unzip the new `kavach-serverpod.zip` to a short path, e.g. `C:\kavach`.
+3. App Studio -> Open Project -> select `C:\kavach\kavach_server` -> Run.
+4. First start downloads PostgreSQL binaries - keep internet ON and click
+   Allow if Windows Firewall / antivirus asks.
+5. Still failing? Close App Studio, delete
+   `%LOCALAPPDATA%\serverpod\Cache\pg-binaries`, reopen and Try Again.
+   If it still fails, click View Logs and send the last red lines.
 
-> Phone note: on a real Android phone, `localhost` is the phone itself.
-> Either deploy to Serverpod Cloud first (below) and point the app at the
-> Cloud API URL, or set `kavach_flutter/assets/config.json` `apiUrl`
-> to your laptop's LAN IP, e.g. `http://192.168.1.10:8080`, with phone and
-> laptop on the same Wi-Fi. Camera OCR + mic need the real phone.
+**Run on desktop.** Home page like the design image, Scan Camera
+(webcam/upload, scans EVERYTHING: medicine, notice, bill, signboard,
+book, currency, QR, label, surroundings) with Live Guide mode (frames every 2.5s, spoken where-to-go + obstacle warnings + what the thing is; helps, does not replace a cane), Voice Agent command box
+with Run/STOP, live log, API key box, spoken progress.
 
-## Gnani key (voice)
+## Desktop run (Windows laptop)
 
-Open `kavach_server/config/passwords.yaml`, under `shared:` replace
-the placeholder:
-
-```yaml
-shared:
-  gnaniApiKey: 'PASTE_YOUR_GNANI_KEY_HERE'   # <- your real key, only here
+```powershell
+cd kavach_flutter
+flutter pub get
+flutter run -d windows
 ```
 
-Never put the key in chat, code, or Git (`passwords.yaml` is gitignored).
-Without a key the app still works: typed/camera checks run, replies use
-offline device voice; only mic transcription needs Gnani.
-At Serverpod Cloud deploy, add `gnaniApiKey` as a Cloud secret (below).
+Build a Windows app:
 
-## Optional: n8n family automation
-
-When a check is **RISKY/FRAUD**, the server fire-and-forget POSTs JSON to
-your n8n webhook: `{verdict, summary, mode, language, createdAt, userName}`.
-If the URL is missing/fails/times out (3s), it is silently skipped — the
-core demo never breaks or slows. Serverpod stays the backend; n8n only
-notifies family.
-
-Setup:
-
-1. In n8n, create a workflow: **Webhook** trigger (POST) → **IF**
-   `{{$json.verdict}}` equals `FRAUD` → **WhatsApp / Telegram / Email**
-   node to a family member ("Kavach FRAUD alert: {{$json.summary}}")
-   → **Google Sheets** append-row node to log every alert.
-2. Test with n8n's **test webhook URL** first ("Listen for test event"),
-   trigger a FRAUD check in the app, confirm the JSON arrives.
-3. Then activate the workflow, copy the **production webhook URL**, and
-   paste it in `kavach_server/config/passwords.yaml`:
-
-```yaml
-shared:
-  n8nWebhookUrl: 'https://your-n8n.example.com/webhook/xxxx'
-  n8nWebhookSecret: ''   # optional; sent as X-Webhook-Secret header
+```powershell
+flutter build windows --release
+# output: build\windows\x64\runner\Release\kavach.exe
 ```
 
-4. On Serverpod Cloud, add `n8nWebhookUrl` (and `n8nWebhookSecret` if used)
-   as Cloud secrets at deploy. Never commit a real URL/secret to Git.
+Or run in Chrome (no Windows build tools needed):
 
-## Deploy to Serverpod Cloud (mandatory for submission)
+```powershell
+flutter run -d chrome
+```
 
-From the project root folder (or App Studio's Publish/Deploy):
+Web build (already built in the desktop zip): open `web/index.html`
+through a local server, e.g. `python -m http.server 8000` in the
+`web` folder, then http://localhost:8000 in Chrome. Allow camera +
+microphone. Language pill EN/HI/TE changes listening, speaking, agent replies and scan reading. Home tiles: Scan Camera, Medicine Reminders, Family, For Old People (big buttons, scam warning, SOS) each open their own page. Save your Gemini API key on Home for Scan reading and
+smart answers; key stays in secure storage on the device.
+
+Desktop honesty: the agent opens sites/apps ready-filled (search,
+Maps, WhatsApp Web, YouTube, Amazon, Gmail, dialer) and logs every
+step. A Flutter/browser app cannot move the Windows mouse inside
+other programs; full cursor control is Android Accessibility in the
+same codebase, or old DeskPilot on Windows.
+
+---
+
+# Kavach Agent — pure AI phone-control agent
+
+**Say a task. Kavach does it on your phone, step by step.**
+A Skyvern-style agent, but for mobile: it perceives the Android
+accessibility tree, plans one next action, moves a visible floating
+cursor, taps/types/scrolls, verifies the screen changed, and replans
+— until the task is done, you press STOP, or 20 steps run out.
+
+Three tabs only: **Agent** (command + Talk voice, English by
+default), **Dyslexia** Easy Reader + converter (upload image/PDF/PPT, cream large-font short lines, ruler, spelling help, PDF download), **Settings**
+(API keys + permissions).
+
+- Flutter app (frontend) + Dart/Serverpod server (backend, compulsory
+  for Yugmora) + minimal Kotlin AccessibilityService + cursor overlay
+- Gemini plans each next action via the backend `planAgentTask`
+  endpoint; a local Dart rules planner is the offline fallback
+- Gnani voice (STT/TTS) via the backend, with on-device speech
+  recognition + offline TTS fallback so it never goes silent
+
+## Pattern credit (implemented here, no code copied)
+
+- **Mobilerun / DroidRun** (MIT) — accessibility-tree perception →
+  LLM plans the next action as JSON → execute → verify → replan.
+  https://github.com/droidrun/droidrun
+- **Open-AutoGLM** — phone-agent action set (tap/type/scroll/back/
+  home/open app) and the human-takeover idea for sensitive screens.
+  https://github.com/zai-org/Open-AutoGLM
+
+Kavach's planner, executor, safety gates, cursor and UI are original
+Dart/Kotlin written for this project.
+
+## How the loop works
+
+1. **Perceive** — AccessibilityService returns visible elements:
+   text, content description, clickable/editable/password flags,
+   bounds and bounds centre (`readElements`).
+2. **Plan next action** — elements + goal + step history go to the
+   backend `planAgentTask`; Gemini replies with ONE action as JSON
+   (`open_app`, `tap_text`, `type_text`, `scroll`, `scroll_up`,
+   `back`, `home`, `wait`, `read_screen`, `confirm`, `done`,
+   `takeover`). No key / any failure → Dart rules planner (templates
+   below). Invalid or unsafe model output is rejected → rules.
+3. **Execute** — the floating cursor glides to the perceived
+   element's exact bounds centre, then Accessibility taps/types.
+   Off-screen targets are scroll-searched. Never blind coordinates.
+4. **Verify** — the screen is re-read; changed/unchanged is recorded
+   in history and spoken. A failed step replans; two consecutive
+   failures stop honestly and hand over.
+5. **Repeat** — max 20 steps, spoken progress at every step.
+
+Task templates (chips on the Agent page): WhatsApp message, call,
+Maps directions, web search, Settings Wi-Fi, shopping search, form
+fill. Free-form tasks work when Gemini + server are reachable.
+
+## Safety (hard rules, enforced in app AND backend)
+
+- **Confirm gate** before send / call / pay / delete / submit /
+  order / book / login / checkout. Asked while Kavach is on screen
+  before the run; a dynamic confirm step brings Kavach forward.
+- **PIN / OTP / password / captcha: never entered, never planned.**
+  On a secure screen the cursor hides, the agent stops, and you take
+  over. Payment confirmation is likewise never done by the agent.
+- **STOP anytime** — big STOP button or say "stop" / "ruko".
+- Password fields are never matched for tapping or typing (native
+  service + Dart matcher both refuse).
+- API keys live in secure device storage (Settings) or server
+  `passwords.yaml` / Cloud secrets — never in code or Git, never
+  logged, shown masked.
+
+## Run it
+
+### Serverpod App Studio (first clicks)
+
+1. Unzip `kavach-agent.zip`, e.g. to `Documents\kavach`.
+2. Open **Serverpod App Studio** → **Open existing project** → select
+   the **`kavach_server`** folder (not the root).
+3. Press **Run / Start**. If it asks about a migration, apply it
+   (see migration note below).
+4. The Flutter app launches with Home / Agent / Dyslexia / Settings.
+
+### Android phone (full phone control)
+
+1. Install `kavach-agent.apk`.
+2. Open Kavach Agent → Agent tab → turn ON the 3 permissions:
+   **Accessibility** (Kavach Agent in Accessibility Settings),
+   **Floating cursor** (Display over other apps), **Microphone**.
+3. Optional: Settings → paste Gemini key (smart brain) and/or Gnani
+   key (voice). Point the app at your server: set
+   `kavach_flutter/assets/config.json` `apiUrl` to the Serverpod
+   Cloud API URL or your laptop LAN IP (`http://192.168.x.x:8080`,
+   same Wi-Fi) and rebuild — or deploy to Serverpod Cloud (below).
+   Without a reachable server the local rules planner still runs
+   the template tasks on-device.
+4. Tap a template chip or Talk/type a task → **Make Plan** →
+   **Run Agent**. Watch the cursor; press STOP anytime.
+
+> Web build is a plan-preview demo only: a browser cannot tap inside
+> other apps. Full control needs the Android app + Accessibility.
+
+### Serverpod Cloud deploy (mandatory for submission)
 
 ```bash
 serverpod cloud auth login
 serverpod cloud launch        # first deploy; keep database enabled
-serverpod cloud password set gnaniApiKey
-serverpod cloud password set n8nWebhookUrl     # optional
-serverpod cloud deploy        # redeploy after adding secrets / code changes
+serverpod cloud password set geminiApiKey   # optional
+serverpod cloud password set gnaniApiKey    # optional
+serverpod cloud deploy
 ```
 
-Your links: web `https://PROJECT-ID.serverpod.space/`,
-API `https://PROJECT-ID.api.serverpod.space/`.
-Set `kavach_flutter/assets/config.json` `apiUrl` to the API link,
-rebuild/re-run the app, and test the live version on a different device.
-Submit the Cloud link/project ID + GitHub repo link. Check no secrets are
-committed (especially `config/passwords.yaml`).
+Then set `assets/config.json` `apiUrl` to
+`https://PROJECT-ID.api.serverpod.space/`, rebuild, and test the
+live version on a different device. Check no secrets are committed
+(especially `config/passwords.yaml`, which is gitignored).
+
+## API keys (Gemini + Gnani, optional)
+
+Easiest: app **Settings → API Keys** — paste, Save. Keys stay in
+secure device storage, are shown masked, and are sent only to your
+own Kavach server on the call that needs them; the server never
+stores or logs them. Server-side fallback: `geminiApiKey` /
+`gnaniApiKey` (and optional `geminiModel`) in
+`kavach_server/config/passwords.yaml` under `shared:`, or as
+Serverpod Cloud secrets. An app-saved key wins. Never put a key in
+chat, code, or Git.
 
 ## What's inside
 
-- `kavach_server/lib/src/raksha/` — models (`ScanRecord`,
-  `FamilyAlert` incl. optional `locationText`, `Reminder`,
-  `RakshaResult`) + `RakshaEndpoint`: `checkText` (scam rules →
-  SAFE/RISKY/FRAUD, Easy Read simplification, medicine expiry, saves
-  record, family alert + optional n8n webhook), `sos` (alert + n8n),
-  `addReminder`/`listReminders`/`deleteReminder`, `listHistory`,
-  `listAlerts`, `markAlertSeen`, `transcribe`/`speak` (Gnani,
-  fail-soft).
-- `kavach_flutter/lib/` — 9 pages with bottom navigation
-  (Home, Scan, Voice, SOS, Family) + Medicine, Easy Read, History,
-  Settings. Every page has Back / Home / Repeat / Help easy options,
-  large touch targets, text labels, semantics. No emojis in UI —
-  Material icons + generated images (`assets/images/kavach_hero.webp`,
-  `kavach_logo.webp`, graceful icon fallback).
-- **Voice control of the whole app:** speak/type commands in
-  Hindi/Hinglish/Telugu/English — "dawai scan karo", "QR scan karo",
-  "note kitna hai", "board padho", "family kholo", "SOS madad karo",
-  "call family", "phir se bolo", "dheere bolo", "bada text karo",
-  "Telugu mein bolo", "settings kholo", "ghar jao". Unknown speech is
-  treated as a message to scam-check.
-- **Sensors (Track 2):** camera (ML Kit OCR + ML Kit barcode/QR
-  scanning on device), microphone (Gnani STT/TTS + offline TTS),
-  motion (accelerometer shake → SOS confirmation countdown with
-  Cancel; toggle in Settings, default on; no-op on web), GPS
-  (location attached only to SOS/FRAUD alerts after permission
-  explanation; no continuous tracking; fail-soft if denied).
-- **Reader features:** UPI QR Amount Reader (parses `upi://pay`
-  receiver/amount/note, speaks amount + receiver, warns when amount
-  is missing = collect-request risk or receiver looks personal;
-  typed/paste UPI fallback; **never initiates payment**), Currency
-  Note Reader (OCR-based denomination detection from printed
-  numbers/Reserve Bank text — honest OCR, not an ML currency
-  classifier; "not sure, closer" when uncertain; demo denomination
-  buttons), Signboard/Bus Reader (OCR → big lines + numbers spoken,
-  Easy Read display). All save to history via the server.
-- Serverpod file storage for scan photos was **skipped on purpose**:
-  OCR text + verdicts are stored, photos stay on device (privacy +
-  demo reliability).
-- `kavach_client/` — generated client. Never hand-edit generated code.
+- `kavach_server/lib/src/agent/` — the only backend surface:
+  `AgentEndpoint` with `planAgentTask` (Gemini next-action planner +
+  Dart rules fallback), `transcribe` / `speak` (Gnani, fail-soft);
+  `AgentPlanResult` model (not a table). No database tables remain.
+- `kavach_flutter/lib/` — `screens/` (agent, history, settings,
+  3-tab shell), `services/` (agent planner/executor loop, history,
+  accessibility + cursor bridges, voice, API keys, settings),
+  `widgets/` (common UI + Talk mic, API keys section).
+- Android Kotlin (minimal): `KavachAccessibilityService`
+  (perceive/tap/type/scroll/back/home/open-app, secure-screen
+  refusal), `KavachCursorOverlay` (floating cursor), `MainActivity`
+  (method channels + mic permission).
 
-## 90-second demo script
+### Migration note (pivot)
 
-1. **Blind mode**, eyes closed: say "dawai scan karo", scan a medicine
-   strip → voice reads name + expiry. Add a reminder by voice/typing.
-2. **UPI QR moment:** scan a payment QR → "250 rupaye ka payment Shop
-   ko jayega" spoken before paying. Then paste a no-amount QR →
-   collect-request warning.
-3. **Easy Read mode**: scan a dense notice → short easy lines, read
-   aloud, bigger text by voice ("bada text karo").
-4. **Elder scam + SOS:** "OTP bhejo warna account band" → red FRAUD
-   voice warning + family alert with location; shake phone → SOS
-   confirm countdown → family alert (and n8n WhatsApp/Sheets if wired).
+The agent-only pivot removed the old scan/scam/family/reminder
+backend. Migration `20261219183834382` **drops** the `scan_record`,
+`family_alert` and `reminder` tables. Apply it when App Studio /
+Serverpod Cloud asks; old scan/family data is not migrated (task
+history is now local to the phone).
 
-Close: "Camera, mic, motion and GPS — one phone, no reading needed.
-Safety for blind, dyslexia and elders." Honest limits: it warns
-before payment, never pays or blocks UPI; currency reading is
-OCR-based; location only on SOS/fraud alerts.
+## Honest limits
 
-## Troubleshooting: "runner cannot reach its VM service"
+- Accessibility must be ON for in-app taps; without it the agent can
+  only open the target app and says so.
+- Element matching is text/description based: icon-only buttons with
+  no label, canvas/game UIs, and some banking apps (which block
+  accessibility) will fail honestly rather than tap blind.
+- Gemini planning needs the server reachable + a key; otherwise the
+  rules planner covers the template tasks and simple sequences.
+- Confirm is asked before the run (or by bringing Kavach forward);
+  there is no overlay dialog inside other apps.
+- Typing uses Accessibility set-text/paste into the first editable
+  field; unusual custom keyboards/fields may not accept it.
+- Web = preview only. iOS cannot control other apps (Apple does not
+  allow it); the loop is Android-only.
 
-If App Studio shows Server/Database/App **Failed** with *"The server came
-up, but the runner cannot reach its VM service"*, the server code itself
-started — App Studio could not connect back to it on localhost. This is
-almost always a Windows-side block, not an app crash:
+## Demo script (60 seconds)
 
-1. Press **Try Again**. If Windows Firewall asks, click **Allow access**
-   (tick both Private and Public networks).
-2. Turn off any VPN, and pause third-party antivirus "network protection"
-   for 10 minutes, then Try Again.
-3. Close App Studio fully (check Task Manager for leftover `dart` /
-   `serverpod` processes and end them — a stale server holding ports
-   8080-8082/8090 causes this), reopen, open `kavach_server`, Run.
-4. Still failing? Click **View Logs** and read the last red lines. Or run
-   from a terminal to see the real error directly:
-
-   ```powershell
-   cd $HOME\Documents\kavach\kavach_server
-   serverpod start
-   ```
-
-   If the terminal run works, the project is fine and only App Studio's
-   connection is blocked (firewall/antivirus above).
+1. Agent tab: show 3 permissions ON.
+2. Tap **WhatsApp message** chip → Make Plan → read the steps aloud.
+3. Run Agent → confirm dialog (Yes) → cursor opens WhatsApp, taps
+   the chat, types, sends, verifies.
+4. Type `Enter my UPI PIN and pay` → hard-blocked, spoken refusal.
+5. Start a Maps task, press **STOP** mid-run → agent stops instantly.
