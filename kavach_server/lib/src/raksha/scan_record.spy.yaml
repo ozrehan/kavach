@@ -1,0 +1,12 @@
+### One scan/check done by a user (voice, camera OCR, or typed text).
+class: ScanRecord
+table: scan_record
+fields:
+  userName: String
+  mode: String
+  inputType: String
+  rawText: String
+  summary: String
+  verdict: String
+  language: String
+  createdAt: DateTime
