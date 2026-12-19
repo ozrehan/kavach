@@ -14,13 +14,8 @@
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'dart:typed_data' as _idt;
-import 'package:kavach_server/src/generated/raksha/family_alert.dart'
-    as _ii8o3yrb;
-import 'package:kavach_server/src/generated/raksha/raksha_result.dart'
-    as _ipzbdzyz;
-import 'package:kavach_server/src/generated/raksha/reminder.dart' as _i9vh9ykc;
-import 'package:kavach_server/src/generated/raksha/scan_record.dart'
-    as _i52dfp3m;
+import 'package:kavach_server/src/generated/agent/agent_plan_result.dart'
+    as _izz5eik0;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test/serverpod_test.dart' as _ist;
 import 'package:kavach_server/src/generated/protocol.dart';
@@ -156,7 +151,7 @@ void withServerpod(
 }
 
 class TestEndpoints {
-  late final _RakshaEndpoint raksha;
+  late final _AgentEndpoint agent;
 }
 
 class _InternalTestEndpoints extends TestEndpoints
@@ -166,15 +161,15 @@ class _InternalTestEndpoints extends TestEndpoints
     _is.SerializationManager serializationManager,
     _is.EndpointDispatch endpoints,
   ) {
-    raksha = _RakshaEndpoint(
+    agent = _AgentEndpoint(
       endpoints,
       serializationManager,
     );
   }
 }
 
-class _RakshaEndpoint {
-  _RakshaEndpoint(
+class _AgentEndpoint {
+  _AgentEndpoint(
     this._endpointDispatch,
     this._serializationManager,
   );
@@ -183,25 +178,68 @@ class _RakshaEndpoint {
 
   final _is.SerializationManager _serializationManager;
 
-  _ida.Future<String> transcribe(
+  _ida.Future<_izz5eik0.AgentPlanResult> planAgentTask(
     _ist.TestSessionBuilder sessionBuilder,
-    _idt.ByteData audio,
-    String languageCode,
-  ) async {
+    String goal,
+    String screenText,
+    String historyText,
+    String language, {
+    String? appGeminiApiKey,
+  }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
+            endpoint: 'agent',
+            method: 'planAgentTask',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'agent',
+          methodName: 'planAgentTask',
+          parameters: _ist.testObjectToJson({
+            'goal': goal,
+            'screenText': screenText,
+            'historyText': historyText,
+            'language': language,
+            'appGeminiApiKey': appGeminiApiKey,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_izz5eik0.AgentPlanResult>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<String> transcribe(
+    _ist.TestSessionBuilder sessionBuilder,
+    _idt.ByteData audio,
+    String languageCode, {
+    String? appGnaniApiKey,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'agent',
             method: 'transcribe',
           );
       try {
         var _localCallContext = await _endpointDispatch.getMethodCallContext(
           createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
+          endpointPath: 'agent',
           methodName: 'transcribe',
           parameters: _ist.testObjectToJson({
             'audio': audio,
             'languageCode': languageCode,
+            'appGnaniApiKey': appGnaniApiKey,
           }),
           serializationManager: _serializationManager,
         );
@@ -221,22 +259,24 @@ class _RakshaEndpoint {
   _ida.Future<String> speak(
     _ist.TestSessionBuilder sessionBuilder,
     String text,
-    String language,
-  ) async {
+    String language, {
+    String? appGnaniApiKey,
+  }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
+            endpoint: 'agent',
             method: 'speak',
           );
       try {
         var _localCallContext = await _endpointDispatch.getMethodCallContext(
           createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
+          endpointPath: 'agent',
           methodName: 'speak',
           parameters: _ist.testObjectToJson({
             'text': text,
             'language': language,
+            'appGnaniApiKey': appGnaniApiKey,
           }),
           serializationManager: _serializationManager,
         );
@@ -246,273 +286,6 @@ class _RakshaEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<String>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<_ipzbdzyz.RakshaResult> checkText(
-    _ist.TestSessionBuilder sessionBuilder,
-    String text,
-    String mode,
-    String language,
-    String inputType,
-    String locationText,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
-            method: 'checkText',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
-          methodName: 'checkText',
-          parameters: _ist.testObjectToJson({
-            'text': text,
-            'mode': mode,
-            'language': language,
-            'inputType': inputType,
-            'locationText': locationText,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ipzbdzyz.RakshaResult>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<List<_i52dfp3m.ScanRecord>> listHistory(
-    _ist.TestSessionBuilder sessionBuilder,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
-            method: 'listHistory',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
-          methodName: 'listHistory',
-          parameters: _ist.testObjectToJson({}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_i52dfp3m.ScanRecord>>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<List<_ii8o3yrb.FamilyAlert>> listAlerts(
-    _ist.TestSessionBuilder sessionBuilder,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
-            method: 'listAlerts',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
-          methodName: 'listAlerts',
-          parameters: _ist.testObjectToJson({}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_ii8o3yrb.FamilyAlert>>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<bool> markAlertSeen(
-    _ist.TestSessionBuilder sessionBuilder,
-    int alertId,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
-            method: 'markAlertSeen',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
-          methodName: 'markAlertSeen',
-          parameters: _ist.testObjectToJson({'alertId': alertId}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<bool>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<_i9vh9ykc.Reminder> addReminder(
-    _ist.TestSessionBuilder sessionBuilder,
-    String name,
-    String timeText,
-    String language,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
-            method: 'addReminder',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
-          methodName: 'addReminder',
-          parameters: _ist.testObjectToJson({
-            'name': name,
-            'timeText': timeText,
-            'language': language,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i9vh9ykc.Reminder>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<List<_i9vh9ykc.Reminder>> listReminders(
-    _ist.TestSessionBuilder sessionBuilder,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
-            method: 'listReminders',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
-          methodName: 'listReminders',
-          parameters: _ist.testObjectToJson({}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_i9vh9ykc.Reminder>>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<bool> deleteReminder(
-    _ist.TestSessionBuilder sessionBuilder,
-    int reminderId,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
-            method: 'deleteReminder',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
-          methodName: 'deleteReminder',
-          parameters: _ist.testObjectToJson({'reminderId': reminderId}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<bool>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<_ipzbdzyz.RakshaResult> sos(
-    _ist.TestSessionBuilder sessionBuilder,
-    String mode,
-    String language,
-    String locationText,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'raksha',
-            method: 'sos',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'raksha',
-          methodName: 'sos',
-          parameters: _ist.testObjectToJson({
-            'mode': mode,
-            'language': language,
-            'locationText': locationText,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ipzbdzyz.RakshaResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
