@@ -25,8 +25,35 @@ class KavachApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         title: 'Kavach',
         debugShowCheckedModeBanner: false,
+        builder: (context, child) {
+          // One central text scaler: system font size x in-app setting
+          // x mode boost (elder/easy read bigger), clamped so layouts
+          // never clip on small phones.
+          final mq = MediaQuery.of(context);
+          final modeBoost = settings.mode == 'elder'
+              ? 1.15
+              : settings.mode == 'easy'
+              ? 1.1
+              : 1.0;
+          final scale = (mq.textScaler.scale(1) *
+                  settings.fontScale *
+                  modeBoost)
+              .clamp(0.9, 1.6);
+          return MediaQuery(
+            data: mq.copyWith(textScaler: TextScaler.linear(scale)),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         theme: ThemeData(
           useMaterial3: true,
+          // One family everywhere; Android falls back to Noto for
+          // Devanagari/Telugu glyphs Roboto lacks.
+          fontFamily: 'Roboto',
+          fontFamilyFallback: const [
+            'Noto Sans Devanagari',
+            'Noto Sans Telugu',
+            'sans-serif',
+          ],
           colorScheme: ColorScheme.fromSeed(
             seedColor: KavachColors.teal,
             primary: KavachColors.teal,
@@ -34,18 +61,84 @@ class KavachApp extends StatelessWidget {
             surface: Colors.white,
           ),
           scaffoldBackgroundColor: KavachColors.bg,
-          textTheme: const TextTheme(
-            headlineMedium: TextStyle(
+          textTheme: TextTheme(
+            displaySmall: const TextStyle(
+              fontSize: 34,
               fontWeight: FontWeight.w800,
               color: KavachColors.ink,
+              height: 1.15,
               letterSpacing: -0.3,
             ),
-            titleLarge: TextStyle(
+            headlineMedium: const TextStyle(
+              fontSize: 28,
               fontWeight: FontWeight.w800,
               color: KavachColors.ink,
+              height: 1.2,
+              letterSpacing: -0.2,
             ),
-            bodyLarge: TextStyle(color: KavachColors.ink, height: 1.35),
-            bodyMedium: TextStyle(color: KavachColors.muted, height: 1.35),
+            headlineSmall: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: KavachColors.ink,
+              height: 1.25,
+            ),
+            titleLarge: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: KavachColors.ink,
+              height: 1.3,
+            ),
+            titleMedium: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              color: KavachColors.ink,
+              height: 1.35,
+            ),
+            titleSmall: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: KavachColors.ink,
+              height: 1.4,
+            ),
+            bodyLarge: TextStyle(
+              fontSize: 18,
+              color: KavachColors.ink,
+              height: settings.mode == 'easy'
+                  ? settings.lineSpacing
+                  : 1.45,
+              letterSpacing: settings.mode == 'easy' ? 0.6 : 0.1,
+              wordSpacing: settings.mode == 'easy' ? 2.5 : 0,
+            ),
+            bodyMedium: TextStyle(
+              fontSize: 16,
+              color: KavachColors.muted,
+              height: settings.mode == 'easy'
+                  ? settings.lineSpacing
+                  : 1.45,
+              letterSpacing: settings.mode == 'easy' ? 0.5 : 0.1,
+              wordSpacing: settings.mode == 'easy' ? 2.0 : 0,
+            ),
+            bodySmall: const TextStyle(
+              fontSize: 14,
+              color: KavachColors.muted,
+              height: 1.4,
+            ),
+            labelLarge: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+            ),
+            labelMedium: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              height: 1.25,
+            ),
+            labelSmall: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
+              letterSpacing: 0.3,
+            ),
           ),
           cardTheme: CardThemeData(
             color: Colors.white,
