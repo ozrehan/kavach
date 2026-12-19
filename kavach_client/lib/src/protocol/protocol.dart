@@ -11,20 +11,9 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:kavach_client/src/protocol/raksha/family_alert.dart'
-    as _i8j3kw93;
-import 'package:kavach_client/src/protocol/raksha/reminder.dart' as _ijlmhrp7;
-import 'package:kavach_client/src/protocol/raksha/scan_record.dart'
-    as _ice87tzf;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
-import 'raksha/family_alert.dart' as _ith6zf6y;
-import 'raksha/raksha_result.dart' as _io4pawow;
-import 'raksha/reminder.dart' as _i6sdn4t9;
-import 'raksha/scan_record.dart' as _iq6mamde;
-export 'raksha/family_alert.dart';
-export 'raksha/raksha_result.dart';
-export 'raksha/reminder.dart';
-export 'raksha/scan_record.dart';
+import 'agent/agent_plan_result.dart' as _i57z15p9;
+export 'agent/agent_plan_result.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -40,25 +29,11 @@ class Protocol extends _isc.SerializationManager
       _isc.ProtocolDeserialization.cached(
         this,
         types: const [
-          _isc.getType<_ith6zf6y.FamilyAlert>,
-          _isc.getType<_io4pawow.RakshaResult>,
-          _isc.getType<_i6sdn4t9.Reminder>,
-          _isc.getType<_iq6mamde.ScanRecord>,
-          _isc.getType<_ith6zf6y.FamilyAlert?>,
-          _isc.getType<_io4pawow.RakshaResult?>,
-          _isc.getType<_i6sdn4t9.Reminder?>,
-          _isc.getType<_iq6mamde.ScanRecord?>,
-          _isc.getType<List<_ice87tzf.ScanRecord>>,
-          _isc.getType<List<_i8j3kw93.FamilyAlert>>,
-          _isc.getType<List<_ijlmhrp7.Reminder>>,
+          _isc.getType<_i57z15p9.AgentPlanResult>,
+          _isc.getType<_i57z15p9.AgentPlanResult?>,
         ],
         modules: const [],
-        classNames: const [
-          'FamilyAlert',
-          'RakshaResult',
-          'Reminder',
-          'ScanRecord',
-        ],
+        classNames: const ['AgentPlanResult'],
       );
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -85,46 +60,11 @@ class Protocol extends _isc.SerializationManager
       }
     }
 
-    if (t == _ith6zf6y.FamilyAlert) {
-      return _ith6zf6y.FamilyAlert.fromJson(data) as T;
+    if (t == _i57z15p9.AgentPlanResult) {
+      return _i57z15p9.AgentPlanResult.fromJson(data) as T;
     }
-    if (t == _io4pawow.RakshaResult) {
-      return _io4pawow.RakshaResult.fromJson(data) as T;
-    }
-    if (t == _i6sdn4t9.Reminder) {
-      return _i6sdn4t9.Reminder.fromJson(data) as T;
-    }
-    if (t == _iq6mamde.ScanRecord) {
-      return _iq6mamde.ScanRecord.fromJson(data) as T;
-    }
-    if (t == _isc.getType<_ith6zf6y.FamilyAlert?>()) {
-      return (data != null ? _ith6zf6y.FamilyAlert.fromJson(data) : null) as T;
-    }
-    if (t == _isc.getType<_io4pawow.RakshaResult?>()) {
-      return (data != null ? _io4pawow.RakshaResult.fromJson(data) : null) as T;
-    }
-    if (t == _isc.getType<_i6sdn4t9.Reminder?>()) {
-      return (data != null ? _i6sdn4t9.Reminder.fromJson(data) : null) as T;
-    }
-    if (t == _isc.getType<_iq6mamde.ScanRecord?>()) {
-      return (data != null ? _iq6mamde.ScanRecord.fromJson(data) : null) as T;
-    }
-    if (t == List<_ice87tzf.ScanRecord>) {
-      return (data as List)
-              .map((e) => deserialize<_ice87tzf.ScanRecord>(e))
-              .toList()
-          as T;
-    }
-    if (t == List<_i8j3kw93.FamilyAlert>) {
-      return (data as List)
-              .map((e) => deserialize<_i8j3kw93.FamilyAlert>(e))
-              .toList()
-          as T;
-    }
-    if (t == List<_ijlmhrp7.Reminder>) {
-      return (data as List)
-              .map((e) => deserialize<_ijlmhrp7.Reminder>(e))
-              .toList()
+    if (t == _isc.getType<_i57z15p9.AgentPlanResult?>()) {
+      return (data != null ? _i57z15p9.AgentPlanResult.fromJson(data) : null)
           as T;
     }
     return super.deserialize<T>(data, t);
@@ -132,10 +72,7 @@ class Protocol extends _isc.SerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
-      _ith6zf6y.FamilyAlert => 'FamilyAlert',
-      _io4pawow.RakshaResult => 'RakshaResult',
-      _i6sdn4t9.Reminder => 'Reminder',
-      _iq6mamde.ScanRecord => 'ScanRecord',
+      _i57z15p9.AgentPlanResult => 'AgentPlanResult',
       _ => null,
     };
   }
@@ -150,14 +87,8 @@ class Protocol extends _isc.SerializationManager
     }
 
     switch (data) {
-      case _ith6zf6y.FamilyAlert():
-        return 'FamilyAlert';
-      case _io4pawow.RakshaResult():
-        return 'RakshaResult';
-      case _i6sdn4t9.Reminder():
-        return 'Reminder';
-      case _iq6mamde.ScanRecord():
-        return 'ScanRecord';
+      case _i57z15p9.AgentPlanResult():
+        return 'AgentPlanResult';
     }
     return null;
   }
@@ -168,17 +99,8 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
-    if (dataClassName == 'FamilyAlert') {
-      return deserialize<_ith6zf6y.FamilyAlert>(data['data']);
-    }
-    if (dataClassName == 'RakshaResult') {
-      return deserialize<_io4pawow.RakshaResult>(data['data']);
-    }
-    if (dataClassName == 'Reminder') {
-      return deserialize<_i6sdn4t9.Reminder>(data['data']);
-    }
-    if (dataClassName == 'ScanRecord') {
-      return deserialize<_iq6mamde.ScanRecord>(data['data']);
+    if (dataClassName == 'AgentPlanResult') {
+      return deserialize<_i57z15p9.AgentPlanResult>(data['data']);
     }
     return super.deserializeByClassName(data);
   }
