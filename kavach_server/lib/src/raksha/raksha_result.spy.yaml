@@ -1,0 +1,9 @@
+### Result returned to the app after a check (not stored as its own table).
+class: RakshaResult
+fields:
+  verdict: String
+  spokenText: String
+  easyLines: String
+  reasons: String
+  confidence: int
+  detectedLanguage: String
