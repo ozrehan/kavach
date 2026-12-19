@@ -1,0 +1,11 @@
+raksha:
+  - transcribe:
+  - speak:
+  - checkText:
+  - listHistory:
+  - listAlerts:
+  - markAlertSeen:
+  - addReminder:
+  - listReminders:
+  - deleteReminder:
+  - sos:
