@@ -111,7 +111,11 @@ class _ScanPageState extends State<ScanPage> {
     }
     setState(() => _busy = true);
     try {
-      final img = await ImagePicker().pickImage(source: source);
+      final img = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1920,
+        imageQuality: 92,
+      );
       if (img == null) return;
       final raw = await scanBarcodeFromImage(img.path);
       if (raw.isEmpty) {
@@ -289,7 +293,7 @@ class _ScanPageState extends State<ScanPage> {
             TextField(
               controller: _controller,
               maxLines: 3,
-              style: TextStyle(fontSize: 19 * settings.fontScale),
+              style: TextStyle(fontSize: 19),
               decoration: InputDecoration(
                 hintText: _mode == 'qr'
                     ? 'upi://pay?pa=shop@upi&pn=Shop&am=250'
@@ -339,7 +343,7 @@ class _ScanPageState extends State<ScanPage> {
               Text(
                 _resultText,
                 style: TextStyle(
-                  fontSize: 22 * settings.fontScale,
+                  fontSize: 22,
                   height: settings.lineSpacing,
                   letterSpacing: 0.8,
                 ),
@@ -497,7 +501,7 @@ class _EasyReadPageState extends State<EasyReadPage> {
                 controller: _controller,
                 maxLines: 4,
                 style: TextStyle(
-                  fontSize: 20 * settings.fontScale,
+                  fontSize: 20,
                   height: settings.lineSpacing,
                   letterSpacing: 1.0,
                 ),
@@ -598,7 +602,7 @@ class _EasyReadPageState extends State<EasyReadPage> {
                   child: Text(
                     _lines,
                     style: TextStyle(
-                      fontSize: 26 * settings.fontScale,
+                      fontSize: 26,
                       height: settings.lineSpacing,
                       letterSpacing: 1.2,
                       color: settings.highContrast ? Colors.yellow : null,
