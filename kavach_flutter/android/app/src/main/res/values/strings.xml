@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kavach_accessibility_description">Kavach Agent reads the phone screen to plan tasks you ask for, and taps, types or scrolls only while running a task you started. It confirms before send, call, pay, delete or submit, stops anytime, and never enters PIN, OTP, password or captcha.</string>
+</resources>
