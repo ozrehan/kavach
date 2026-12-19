@@ -35,7 +35,9 @@ database:
   user: postgres
   #requireSsl: true # defaults to false
   #isUnixSocket: true # defaults to false
-  dataPath: .serverpod/development/pgdata
+  # Embedded PostgreSQL (no Docker needed). Fresh folder name forces a
+  # clean cluster if an earlier failed start left a corrupted pgdata.
+  dataPath: .serverpod/development/pgdata-v2
   #maxConnectionCount: 10 # Defaults to 10, a negative or null value removes the limit
 
 
