@@ -1,9 +1,11 @@
 name: kavach
 description: >-
-  Kavach — eyes-free assistant for blind, dyslexia and elderly users.
-  Camera and voice in Hindi/Telugu, scam shield, family alerts.
+  Kavach Agent — pure AI phone-control agent. Say a task; it perceives
+  the screen, plans the next action, moves a visible cursor, taps,
+  types, verifies and replans. Confirm before final steps;
+  PIN/OTP/password/captcha never entered.
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: '^3.12.2'
@@ -12,25 +14,26 @@ environment:
 resolution: workspace
 
 dependencies:
+  archive: ^4.7.1
   audioplayers: ^6.8.1
-  cupertino_icons: ^1.0.5
+  camera: ^0.12.2
+  file_picker: ^13.6.3
   flutter:
     sdk: flutter
   flutter_driver:
     sdk: flutter
+  flutter_secure_storage: ^11.2.0
   flutter_tts: ^4.2.5
-  geolocator: ^13.0.2
-  google_fonts: ^8.1.0
-  google_mlkit_barcode_scanning: ^1.0.0
   google_mlkit_text_recognition: ^1.0.3
+  http: ^1.7.0
   image_picker: ^1.2.4
   kavach_client:
     path: ../kavach_client
   path_provider: ^2.1.7
   record: ^7.2.0
-  sensors_plus: ^6.1.1
   serverpod_flutter: 4.2.0
   shared_preferences: ^2.3.3
+  speech_to_text: ^7.5.0
   url_launcher: ^6.3.1
 
 dev_dependencies:
