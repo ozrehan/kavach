@@ -1,20 +1,36 @@
-// material.dart is deprecated in Flutter 3.50 in favour of the
-// material_ui package; kept until that package is stable for all targets.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'client.dart';
 import 'screens/shell.dart';
+import 'services/api_keys.dart';
 import 'services/settings.dart';
 import 'widgets/common.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Never a silent blank page: show a clear message instead.
+  ErrorWidget.builder = (details) => Material(
+    color: const Color(0xFFF2F7F5),
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          'Something went wrong. Please reload the page.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ),
+  );
   await settings.load();
+  await apiKeys.load();
   await initializeClient();
   runApp(const KavachApp());
 }
 
+/// Kavach Agent: pure AI phone-control agent.
+/// Tabs: Home, Agent, Dyslexia Easy Reader, Settings.
 class KavachApp extends StatelessWidget {
   const KavachApp({super.key});
 
@@ -23,22 +39,14 @@ class KavachApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) => MaterialApp(
-        title: 'Kavach',
+        title: 'Kavach Agent',
         debugShowCheckedModeBanner: false,
         builder: (context, child) {
-          // One central text scaler: system font size x in-app setting
-          // x mode boost (elder/easy read bigger), clamped so layouts
-          // never clip on small phones.
           final mq = MediaQuery.of(context);
-          final modeBoost = settings.mode == 'elder'
-              ? 1.15
-              : settings.mode == 'easy'
-              ? 1.1
-              : 1.0;
-          final scale = (mq.textScaler.scale(1) *
-                  settings.fontScale *
-                  modeBoost)
-              .clamp(0.9, 1.6);
+          final scale = (mq.textScaler.scale(1) * settings.fontScale).clamp(
+            0.9,
+            1.6,
+          );
           return MediaQuery(
             data: mq.copyWith(textScaler: TextScaler.linear(scale)),
             child: child ?? const SizedBox.shrink(),
@@ -46,8 +54,6 @@ class KavachApp extends StatelessWidget {
         },
         theme: ThemeData(
           useMaterial3: true,
-          // One family everywhere; Android falls back to Noto for
-          // Devanagari/Telugu glyphs Roboto lacks.
           fontFamily: 'Roboto',
           fontFamilyFallback: const [
             'Noto Sans Devanagari',
@@ -61,85 +67,6 @@ class KavachApp extends StatelessWidget {
             surface: Colors.white,
           ),
           scaffoldBackgroundColor: KavachColors.bg,
-          textTheme: TextTheme(
-            displaySmall: const TextStyle(
-              fontSize: 34,
-              fontWeight: FontWeight.w800,
-              color: KavachColors.ink,
-              height: 1.15,
-              letterSpacing: -0.3,
-            ),
-            headlineMedium: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: KavachColors.ink,
-              height: 1.2,
-              letterSpacing: -0.2,
-            ),
-            headlineSmall: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: KavachColors.ink,
-              height: 1.25,
-            ),
-            titleLarge: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: KavachColors.ink,
-              height: 1.3,
-            ),
-            titleMedium: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-              color: KavachColors.ink,
-              height: 1.35,
-            ),
-            titleSmall: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: KavachColors.ink,
-              height: 1.4,
-            ),
-            bodyLarge: TextStyle(
-              fontSize: 18,
-              color: KavachColors.ink,
-              height: settings.mode == 'easy'
-                  ? settings.lineSpacing
-                  : 1.45,
-              letterSpacing: settings.mode == 'easy' ? 0.6 : 0.1,
-              wordSpacing: settings.mode == 'easy' ? 2.5 : 0,
-            ),
-            bodyMedium: TextStyle(
-              fontSize: 16,
-              color: KavachColors.muted,
-              height: settings.mode == 'easy'
-                  ? settings.lineSpacing
-                  : 1.45,
-              letterSpacing: settings.mode == 'easy' ? 0.5 : 0.1,
-              wordSpacing: settings.mode == 'easy' ? 2.0 : 0,
-            ),
-            bodySmall: const TextStyle(
-              fontSize: 14,
-              color: KavachColors.muted,
-              height: 1.4,
-            ),
-            labelLarge: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              height: 1.2,
-            ),
-            labelMedium: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              height: 1.25,
-            ),
-            labelSmall: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              height: 1.3,
-              letterSpacing: 0.3,
-            ),
-          ),
           cardTheme: CardThemeData(
             color: Colors.white,
             elevation: 0,
@@ -154,16 +81,6 @@ class KavachApp extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
             ),
             side: const BorderSide(color: KavachColors.mint),
-            selectedColor: KavachColors.navy,
-            labelStyle: const TextStyle(
-              fontWeight: FontWeight.w700,
-              color: KavachColors.ink,
-            ),
-            secondaryLabelStyle: const TextStyle(
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-            ),
-            checkmarkColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           ),
           inputDecorationTheme: InputDecorationTheme(
@@ -210,35 +127,6 @@ class KavachApp extends StatelessWidget {
               textStyle: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
-          sliderTheme: const SliderThemeData(
-            activeTrackColor: KavachColors.teal,
-            thumbColor: KavachColors.navy,
-            overlayColor: KavachColors.mint,
-          ),
-          switchTheme: SwitchThemeData(
-            thumbColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.selected)
-                  ? Colors.white
-                  : KavachColors.muted,
-            ),
-            trackColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.selected)
-                  ? KavachColors.teal
-                  : KavachColors.mint,
-            ),
-          ),
-          listTileTheme: const ListTileThemeData(
-            iconColor: KavachColors.teal,
-            titleTextStyle: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: KavachColors.ink,
-            ),
-            subtitleTextStyle: TextStyle(
-              fontSize: 15,
-              color: KavachColors.muted,
-            ),
-          ),
           navigationBarTheme: NavigationBarThemeData(
             backgroundColor: Colors.white,
             indicatorColor: KavachColors.mint,
@@ -265,7 +153,10 @@ class KavachApp extends StatelessWidget {
             ),
           ),
         ),
-        darkTheme: ThemeData.dark(useMaterial3: true).copyWith(
+        darkTheme: ThemeData(
+          useMaterial3: true,
+          brightness: Brightness.dark,
+          fontFamily: 'Roboto',
           colorScheme: ColorScheme.fromSeed(
             seedColor: KavachColors.tealBright,
             brightness: Brightness.dark,
