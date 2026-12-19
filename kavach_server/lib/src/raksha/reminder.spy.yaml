@@ -1,0 +1,8 @@
+### Medicine reminder saved by the user (name + time as spoken/typed).
+class: Reminder
+table: reminder
+fields:
+  name: String
+  timeText: String
+  language: String
+  createdAt: DateTime
