@@ -7,21 +7,21 @@
 # Configuration for the main API server.
 apiServer:
   port: 8080
-  publicHost: api.examplepod.com
+  publicHost: kavach.api.serverpod.space
   publicPort: 443
   publicScheme: https
 
 # Configuration for the Insights server.
 insightsServer:
   port: 8081
-  publicHost: insights.examplepod.com
+  publicHost: kavach.insights.serverpod.space
   publicPort: 443
   publicScheme: https
 
 # Configuration for the web server.
 webServer:
   port: 8082
-  publicHost: app.examplepod.com
+  publicHost: kavach.serverpod.space
   publicPort: 443
   publicScheme: https
 
@@ -66,4 +66,4 @@ sessionLogs:
 #  #path: / # Defaults to "/"
 #  #secure: true # Defaults to true; the cookie is only sent over https
 #allowedOrigins:
-#  - https://app.examplepod.com # The origin serving your Flutter web app
+#  - https://kavach.serverpod.space # The origin serving your Flutter web app
