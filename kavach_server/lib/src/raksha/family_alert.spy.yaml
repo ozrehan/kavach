@@ -1,0 +1,9 @@
+### Alert shown to family when a check is RISKY or FRAUD.
+class: FamilyAlert
+table: family_alert
+fields:
+  message: String
+  verdict: String
+  seen: bool
+  locationText: String?
+  createdAt: DateTime
