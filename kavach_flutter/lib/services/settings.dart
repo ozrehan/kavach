@@ -1,34 +1,30 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// App-wide easy settings, persisted on device. Every page reads these
-/// so language / font / contrast / voice speed apply everywhere.
+/// Agent app settings, persisted on device. English voice by default.
 class AppSettings extends ChangeNotifier {
-  String language = 'hi-IN'; // hi-IN | te-IN | en-IN
-  String mode = 'blind'; // blind | easy | elder
+  String language = 'en-IN'; // en-IN | hi-IN | te-IN
   double voiceSpeed = 0.45;
   double fontScale = 1.0;
-  double lineSpacing = 1.6;
   bool highContrast = false;
   bool haptics = true;
-  bool shakeSos = true;
-  bool shareLocation = true;
-  String familyPhone = '';
+  String cursorSpeed = 'normal'; // slow | normal | fast
+  bool cursorEnabled = true;
   String lastSpoken = '';
 
   Future<void> load() async {
     try {
       final p = await SharedPreferences.getInstance();
-      language = p.getString('language') ?? language;
-      mode = p.getString('mode') ?? mode;
+      final saved = p.getString('language');
+      if (saved != null && ['en-IN', 'hi-IN', 'te-IN'].contains(saved)) {
+        language = saved;
+      }
       voiceSpeed = p.getDouble('voiceSpeed') ?? voiceSpeed;
       fontScale = p.getDouble('fontScale') ?? fontScale;
-      lineSpacing = p.getDouble('lineSpacing') ?? lineSpacing;
       highContrast = p.getBool('highContrast') ?? highContrast;
       haptics = p.getBool('haptics') ?? haptics;
-      shakeSos = p.getBool('shakeSos') ?? shakeSos;
-      shareLocation = p.getBool('shareLocation') ?? shareLocation;
-      familyPhone = p.getString('familyPhone') ?? '';
+      cursorSpeed = p.getString('cursorSpeed') ?? cursorSpeed;
+      cursorEnabled = p.getBool('cursorEnabled') ?? cursorEnabled;
       notifyListeners();
     } catch (_) {
       // Defaults are fine; never block startup on settings.
@@ -39,16 +35,50 @@ class AppSettings extends ChangeNotifier {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString('language', language);
-      await p.setString('mode', mode);
       await p.setDouble('voiceSpeed', voiceSpeed);
       await p.setDouble('fontScale', fontScale);
-      await p.setDouble('lineSpacing', lineSpacing);
       await p.setBool('highContrast', highContrast);
       await p.setBool('haptics', haptics);
-      await p.setBool('shakeSos', shakeSos);
-      await p.setBool('shareLocation', shareLocation);
-      await p.setString('familyPhone', familyPhone);
+      await p.setString('cursorSpeed', cursorSpeed);
+      await p.setBool('cursorEnabled', cursorEnabled);
     } catch (_) {}
+  }
+
+  /// Short pill label: EN / HI / TE.
+  String get languageLabel => switch (language) {
+    'hi-IN' => 'HI',
+    'te-IN' => 'TE',
+    _ => 'EN',
+  };
+
+  String get languageName => switch (language) {
+    'hi-IN' => 'Hindi',
+    'te-IN' => 'Telugu',
+    _ => 'English',
+  };
+
+  /// Spoken confirmation in the language itself, so the user hears
+  /// the new voice working immediately.
+  String get languageGreeting => switch (language) {
+    'hi-IN' => 'हिंदी आवाज़ चालू है। अब मैं हिंदी में बोलूंगा।',
+    'te-IN' => 'తెలుగు వాయిస్ ఆన్ అయింది. ఇప్పుడు నేను తెలుగులో మాట్లాడతాను.',
+    _ => 'English voice on. I will speak in English now.',
+  };
+
+  /// EN -> HI -> TE -> EN. Returns the new locale; persisted.
+  String cycleLanguage() {
+    final next = switch (language) {
+      'en-IN' => 'hi-IN',
+      'hi-IN' => 'te-IN',
+      _ => 'en-IN',
+    };
+    update(() => language = next);
+    return next;
+  }
+
+  void setLanguage(String locale) {
+    if (!['en-IN', 'hi-IN', 'te-IN'].contains(locale)) return;
+    update(() => language = locale);
   }
 
   void update(void Function() change) {
