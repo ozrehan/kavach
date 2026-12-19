@@ -47,5 +47,17 @@ If the user asks you to test the app:
 
 The app is launched from `kavach_flutter/lib/driver.dart`, which starts the Flutter driver extension with text entry emulation turned off so the app stays usable by hand. To let the driver type, set `enableTextEntryEmulation: true` there and `hot_restart` the app.
 
-## About this app: Kavach (Yugmora Track 2)
-Eyes-free assistant for blind, dyslexia, elderly users: camera OCR + mic voice (Hindi/Telugu via Gnani, offline TTS fallback), scam check SAFE/RISKY/FRAUD, family alerts + history, optional fire-and-forget n8n webhook on RISKY/FRAUD (secret `n8nWebhookUrl` in server passwords; Serverpod stays the backend). Server code: `kavach_server/lib/src/raksha/`. Flutter: Home (Blind/Easy Read/Elder modes), Result, Family Alerts, History in `kavach_flutter/lib/`. Secrets (`gnaniApiKey`, n8n URL/secret) live only in `kavach_server/config/passwords.yaml` / Cloud secrets, never in code or Git. See README.md for App Studio, deploy, n8n recipe and demo script.
+## About this app: Kavach Agent (Yugmora, pure phone-control pivot)
+Pure AI phone-control agent tool (Skyvern-like, for mobile). Three tabs only: Agent (command + Talk voice, English default), History (local task list with status, shared_preferences), Settings (API keys in secure storage + permissions). Loop pattern inspired by Mobilerun/DroidRun (MIT, accessibility-tree perceive -> LLM plan next action JSON -> execute -> verify -> replan) and Open-AutoGLM action set + human-takeover safety; implemented originally in Dart/Kotlin, no code copied, repos cited in README. Perceive: accessibility elements (bounds+text+desc). Plan: Gemini via backend `planAgentTask` (app key in secure storage / server passwords.yaml) or local Dart rules fallback (templates: WhatsApp, call, Maps, web search, Settings Wi-Fi, shopping, form fill). Execute: floating cursor to element bounds centre, tap/type/scroll/back/home/open-app; verify screen changed; max 20 steps; spoken progress; STOP anytime. Confirm gates before send/call/pay/delete/submit/order; PIN/OTP/password/captcha hard-blocked with takeover. Backend is ONLY `kavach_server/lib/src/agent/` (AgentEndpoint: planAgentTask, transcribe, speak; AgentPlanResult, no tables; migration 20261219183834382 drops scan_record/family_alert/reminder). Removed in the pivot: scan/UPI/currency/signboard/medicine/family/scam/SOS/easy-read/dyslexia/website pages and ML Kit/image_picker/geolocator/sensors/webview deps — do not re-add without explicit instruction. Secrets only in passwords.yaml / Cloud secrets / device secure storage, never code or Git. See README.md for App Studio, phone steps, deploy, limits and demo script.
+
+Update 2026-12-20: desktop-first pivot at user order. Home page matches user design image (Voice Agent card + API Key Save, Scan Camera / Medicine Reminders / Family / Voice Pages tiles, red SOS countdown). Scan Camera page matches second design image and scans EVERYTHING (Gemini vision saved key, ML Kit OCR fallback, voice follow-up). Agent page is DeskPilot-style: command box, Run/STOP, live log, API key box. Desktop run: flutter run -d windows / -d chrome; web build in kavach-desktop.zip. Desktop agent opens sites ready-filled; OS mouse control not possible from Flutter/browser.
+
+Update 2026-12-20b: Scan Camera Live Guide (2.5s frames, Gemini JSON
+direction/obstacle/thing/distance/speak, deduped speech, OCR fallback,
+cane disclaimer). Language EN/HI/TE functional everywhere (STT/TTS/agent/
+scan prompts, native greetings, persisted). History tab replaced by
+Dyslexia Easy Reader + converter (file_picker image/PDF/PPTX, local
+PPTX/PDF text extraction, Gemini extraction fallback, simplify, bold
+key words, spacing controls, cream PDF download). Home tiles route to
+own pages: Reminders, Family, For Old People (elder big buttons, scam
+check, SOS); Voice Pages name removed.
