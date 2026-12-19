@@ -13,143 +13,76 @@
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
 import 'package:http/http.dart' as _i85jenna;
-import 'package:kavach_client/src/protocol/raksha/family_alert.dart'
-    as _i8j3kw93;
-import 'package:kavach_client/src/protocol/raksha/raksha_result.dart'
-    as _ihhvt7b6;
-import 'package:kavach_client/src/protocol/raksha/reminder.dart' as _ijlmhrp7;
-import 'package:kavach_client/src/protocol/raksha/scan_record.dart'
-    as _ice87tzf;
+import 'package:kavach_client/src/protocol/agent/agent_plan_result.dart'
+    as _itqz831s;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
 
-/// Kavach brain + Gnani voice.
+/// Kavach agent brain + Gnani voice. The ONLY backend surface:
+/// - [planAgentTask]: perceive -> plan ONE next action (Gemini when a
+///   key is configured, Dart rules otherwise). The app executes,
+///   verifies, and calls again until done / max 20 steps.
+/// - [transcribe] / [speak]: Gnani STT/TTS, fail-soft (empty string)
+///   so the app falls back to on-device speech.
 ///
-/// Safety first: scam check is rule-based on purpose — fast, explainable
-/// to judges, and works even if every AI API is down. Gnani calls fail
-/// soft (empty string) so the demo never crashes; the app then falls
-/// back to offline text-to-speech / typed input.
+/// Keys: app-supplied (Settings, secure device storage) first, then
+/// server `passwords.yaml`. Keys are never logged or stored.
 /// {@category Endpoint}
-class EndpointRaksha extends _isc.EndpointRef {
-  EndpointRaksha(_isc.EndpointCaller caller) : super(caller);
+class EndpointAgent extends _isc.EndpointRef {
+  EndpointAgent(_isc.EndpointCaller caller) : super(caller);
 
   @override
-  String get name => 'raksha';
+  String get name => 'agent';
 
-  /// Speech -> text via Gnani STT. Returns '' if no key / any failure.
-  /// [audio] is a short clip (wav/mp3/m4a, under 30s).
-  /// [languageCode] is 'hi-IN' or 'te-IN'.
+  /// Plan the next phone-control action.
+  /// [screenText] is the perceived accessibility elements, one per
+  /// line. [historyText] is pipe-joined executed steps.
+  _ida.Future<_itqz831s.AgentPlanResult> planAgentTask(
+    String goal,
+    String screenText,
+    String historyText,
+    String language, {
+    String? appGeminiApiKey,
+  }) => caller.callServerEndpoint<_itqz831s.AgentPlanResult>(
+    'agent',
+    'planAgentTask',
+    {
+      'goal': goal,
+      'screenText': screenText,
+      'historyText': historyText,
+      'language': language,
+      'appGeminiApiKey': appGeminiApiKey,
+    },
+  );
+
+  /// Speech -> text via Gnani STT. Returns '' if no key / failure.
   _ida.Future<String> transcribe(
     _idt.ByteData audio,
-    String languageCode,
-  ) => caller.callServerEndpoint<String>(
-    'raksha',
+    String languageCode, {
+    String? appGnaniApiKey,
+  }) => caller.callServerEndpoint<String>(
+    'agent',
     'transcribe',
     {
       'audio': audio,
       'languageCode': languageCode,
+      'appGnaniApiKey': appGnaniApiKey,
     },
   );
 
-  /// Text -> speech via Gnani TTS. Returns base64 MP3, or '' on failure
-  /// (app then speaks offline with flutter_tts).
+  /// Text -> speech via Gnani TTS. Base64 MP3, or '' on failure
+  /// (app then speaks with offline device TTS).
   _ida.Future<String> speak(
     String text,
-    String language,
-  ) => caller.callServerEndpoint<String>(
-    'raksha',
+    String language, {
+    String? appGnaniApiKey,
+  }) => caller.callServerEndpoint<String>(
+    'agent',
     'speak',
     {
       'text': text,
       'language': language,
-    },
-  );
-
-  /// The core check. [text] comes from voice, camera OCR, or typing.
-  /// [mode] is blind / easy / elder. [inputType] is voice / camera / text.
-  _ida.Future<_ihhvt7b6.RakshaResult> checkText(
-    String text,
-    String mode,
-    String language,
-    String inputType,
-    String locationText,
-  ) => caller.callServerEndpoint<_ihhvt7b6.RakshaResult>(
-    'raksha',
-    'checkText',
-    {
-      'text': text,
-      'mode': mode,
-      'language': language,
-      'inputType': inputType,
-      'locationText': locationText,
-    },
-  );
-
-  _ida.Future<List<_ice87tzf.ScanRecord>> listHistory() =>
-      caller.callServerEndpoint<List<_ice87tzf.ScanRecord>>(
-        'raksha',
-        'listHistory',
-        {},
-      );
-
-  _ida.Future<List<_i8j3kw93.FamilyAlert>> listAlerts() =>
-      caller.callServerEndpoint<List<_i8j3kw93.FamilyAlert>>(
-        'raksha',
-        'listAlerts',
-        {},
-      );
-
-  _ida.Future<bool> markAlertSeen(int alertId) =>
-      caller.callServerEndpoint<bool>(
-        'raksha',
-        'markAlertSeen',
-        {'alertId': alertId},
-      );
-
-  /// Save a medicine reminder (name + time as spoken/typed, e.g.
-  /// "Paracetamol", "subah 8 baje"). Stored in PostgreSQL via Serverpod.
-  _ida.Future<_ijlmhrp7.Reminder> addReminder(
-    String name,
-    String timeText,
-    String language,
-  ) => caller.callServerEndpoint<_ijlmhrp7.Reminder>(
-    'raksha',
-    'addReminder',
-    {
-      'name': name,
-      'timeText': timeText,
-      'language': language,
-    },
-  );
-
-  _ida.Future<List<_ijlmhrp7.Reminder>> listReminders() =>
-      caller.callServerEndpoint<List<_ijlmhrp7.Reminder>>(
-        'raksha',
-        'listReminders',
-        {},
-      );
-
-  _ida.Future<bool> deleteReminder(int reminderId) =>
-      caller.callServerEndpoint<bool>(
-        'raksha',
-        'deleteReminder',
-        {'reminderId': reminderId},
-      );
-
-  /// SOS: one huge button / voice command. Creates a family alert and
-  /// fires the optional n8n webhook (WhatsApp/email automation).
-  /// Returns a result the app speaks back as confirmation.
-  _ida.Future<_ihhvt7b6.RakshaResult> sos(
-    String mode,
-    String language,
-    String locationText,
-  ) => caller.callServerEndpoint<_ihhvt7b6.RakshaResult>(
-    'raksha',
-    'sos',
-    {
-      'mode': mode,
-      'language': language,
-      'locationText': locationText,
+      'appGnaniApiKey': appGnaniApiKey,
     },
   );
 }
@@ -182,10 +115,10 @@ class Client extends _isc.ServerpodClientShared {
          httpClientOverride: httpClientOverride,
        );
 
-  late final EndpointRaksha raksha = EndpointRaksha(this);
+  late final EndpointAgent agent = EndpointAgent(this);
 
   @override
-  Map<String, _isc.EndpointRef> get endpointRefLookup => {'raksha': raksha};
+  Map<String, _isc.EndpointRef> get endpointRefLookup => {'agent': agent};
 
   @override
   Map<String, _isc.ModuleEndpointCaller> get moduleLookup => {};
